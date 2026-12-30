@@ -1,0 +1,7 @@
+pometerm (1.0.0-1) trixie; urgency=medium
+
+  * First release: a terminal for the console of the Pomera DM250 with
+    tabs, Japanese input and wallpapers, whose sessions can be left and
+    attached to again, also over ssh.
+
+ -- yasoteien <263659156+yasoteien@users.noreply.github.com>  Thu, 31 Dec 2026 12:00:00 +0900

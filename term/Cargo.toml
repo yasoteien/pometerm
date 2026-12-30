@@ -1,0 +1,12 @@
+[package]
+name = "term"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+description = "The terminal of pometerm: cells, escape sequences, key codes"
+
+[dependencies]
+unicode-width = "0.2"
+
+[lints]
+workspace = true

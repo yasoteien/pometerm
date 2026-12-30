@@ -1,0 +1,222 @@
+'\" t
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.\" Copyright (C) 2026 yasoteien
+.TH POMETERM 1 2026-12-31 "pometerm 1.0.0" "User Commands"
+.SH NAME
+pometerm \- terminal with tabs, Japanese input and wallpapers for the Pomera DM250
+.SH SYNOPSIS
+.B pometerm
+.RB [ \-S
+.IR name ]
+.RB [ \-\-text ]
+.RB [ \-\-font\-size
+.IR size ]
+.RB [ \-\-wallpaper
+.IR picture ]
+.RB [ \-\-brightness
+.IR percent ]
+.RB [ claude ]
+.br
+.B pometerm \-ls
+.br
+.B pometerm
+.RB [ \-d ]
+.B \-r
+.RI [ name ]
+.br
+.B pometerm run
+.I command
+.RI [ argument " ...]"
+.SH DESCRIPTION
+.B pometerm
+runs shells and other programs in tabs.
+The programs belong to a session, not to the screen: detach, log out, and attach again later; they go on running.
+They end when the machine is switched off, and stand still while it sleeps.
+.PP
+It has two modes.
+On the console of the Pomera DM250 it draws on the display by itself, over a wallpaper, and has Japanese input (uim and Mozc).
+Everywhere else (over ssh, in a terminal of X, or with
+.BR \-\-text )
+it draws characters on the terminal that is there, and its keys are those of
+.BR screen (1).
+A session can be left in one mode and attached to in the other.
+.SH OPTIONS
+.TP
+.BI \-S " name"
+Name of the new session. The default is the host name.
+.TP
+.BR \-ls ", " \-\-list
+List the sessions.
+.TP
+.BR \-r " [\fIname\fR]"
+Attach to a detached session.
+.TP
+.BR "\-d \-r" " [\fIname\fR]"
+Attach to a session that another terminal uses, and detach that one.
+.TP
+.B claude
+Run the
+.B claude_command
+of the configuration in a new tab.
+.TP
+.B \-\-text
+Text mode, also on the console.
+.TP
+.BI \-\-font\-size " size"
+16, 18, 20, 22 or 24.
+.TP
+.BI \-\-wallpaper " picture"
+The name of a wallpaper, the path of a JPEG or PNG file,
+.B rotate
+or
+.BR none .
+.TP
+.BI \-\-brightness " percent"
+How bright the wallpaper is, from 0 (black) to 100 (as it is).
+.TP
+.BR run " \fIcommand\fR"
+Lend the display and the keyboard to a program that draws on the whole screen, until it ends.
+The programs of
+.B fullscreen_apps
+need no
+.BR run .
+.TP
+.BR \-\-stats " [\fIname\fR]"
+Show how many keys were received and passed on.
+.TP
+.BR \-h ", " \-\-help ", " \-\-version
+Show the help or the version.
+.SH KEYS
+On the console, hold the
+.B menu
+key and press the second key, or press and release
+.B menu
+to see the keys first.
+In text mode, press
+.B Ctrl+a
+and then the second key.
+.PP
+.TS
+l l l.
+Action	Console: menu, then	Text mode: Ctrl+a, then
+_
+New tab	c	c
+Tab 1 to 10	F1 to F10, 1 to 9 and 0	1 to 9 and 0
+Next, previous tab	Right, Left; n, p	n, p; Space, BackSpace
+Last tab	Tab	Ctrl+a
+List of tabs	w; \(dq to choose	w; \(dq to choose
+Rename, close a tab	A, k	A, k
+Detach	d	d
+Scrollback and copy; paste	[ ; ]	[ ; ]
+Wallpaper on, off	b	-
+Brightness of the wallpaper	+, \-	-
+Font size	Up, Down	-
+Send Ctrl+a itself	not needed	a
+Redraw	-	l
+List of keys	?	?
+.TE
+.PP
+On the console no other key is taken from the programs, except Hankaku/Zenkaku (Japanese input) and Ctrl+Alt+F1 to F10 (another virtual console).
+.SH CONFIGURATION
+.I ~/.config/pometerm/config
+has lines of the form
+.IR "name = value" .
+Lines that begin with # are ignored.
+.TP
+.B wallpaper
+As for
+.BR \-\-wallpaper .
+The names are study (the default), fantasy, japan, castle, forest and sky, and those of the pictures in
+.IR ~/.config/pometerm/wallpapers .
+.TP
+.B wallpaper_brightness
+As for
+.BR \-\-brightness .
+Each wallpaper has its own default; for your own pictures it is 30.
+.TP
+.B rotate
+The wallpapers for
+.BR "wallpaper = rotate" ,
+separated by commas. Each tab gets the next one, and keeps it.
+.TP
+.B tint
+.B on
+(the default): when a program fills most of the screen with a background colour, that colour is laid over the wallpaper.
+.BR off :
+it hides the wallpaper.
+.TP
+.B font_size
+As for
+.BR \-\-font\-size .
+The size that was last chosen with the keys is remembered and goes first.
+.TP
+.B prefix
+The key of the text mode, such as
+.BR ctrl\-a .
+.TP
+.B ime_key
+One more key that turns Japanese input on and off, such as
+.BR "ctrl\-space" .
+There is none by default, because Emacs uses it.
+.TP
+.B claude_command
+The command for
+.BR "pometerm claude" ,
+such as
+.BR "ssh \-t user@host claude" .
+.TP
+.B fullscreen_apps
+Programs, separated by commas, that draw on the whole screen by themselves.
+.PP
+After a line
+.BI "[window " name ]
+the settings
+.B wallpaper
+and
+.B wallpaper_brightness
+are for the tabs with that name.
+.SS Example
+.nf
+wallpaper = study
+font_size = 20
+claude_command = ssh \-t user@host claude
+
+[window emacs]
+wallpaper = ~/Pictures/sea.jpg
+wallpaper_brightness = 25
+.fi
+.SH PICTURES
+JPEG and PNG, of any size and shape: the middle is cut out to fit the display. The orientation of photographs is respected.
+.PP
+JPEG is recommended. The Pomera has a hardware decoder for baseline JPEG (4:2:0 or 4:2:2); a picture of 1024 by 600 pixels was read and ready in 9 ms, against about 130 ms as PNG. Other kinds of JPEG are decoded by the CPU. The files are smaller, too, which counts on a slow SD card.
+.SH TERMINAL
+.B TERM
+is xterm\-256color, and
+.B COLORTERM
+is truecolor.
+.B pometerm
+is a terminal of the xterm family: it answers as a VT220 with colours, and has 24\-bit colour, the alternate screen, mouse reports, bracketed paste, synchronized output and the keyboard protocol of kitty. There are no pictures (sixel).
+.SH FILES
+.TP
+.I ~/.config/pometerm/config
+.TQ
+.I ~/.config/pometerm/wallpapers/
+.TQ
+.I ~/.local/state/pometerm/
+the last font size
+.TQ
+.I $XDG_RUNTIME_DIR/pometerm/
+the sockets of the sessions
+.SH NOTES
+The console mode needs the display controller of the Pomera DM250, and a user in the groups video and input.
+.PP
+Lines are not wrapped again when the width changes. Copying is within
+.BR pometerm ;
+in text mode the text also goes to the clipboard of the outer terminal, if that one allows it.
+.SH BUGS
+https://github.com/yasoteien/pometerm/issues
+.SH SEE ALSO
+.BR screen (1),
+.BR tmux (1),
+.BR fbterm (1),
+.BR xterm (1)

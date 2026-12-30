@@ -1,0 +1,31 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 yasoteien
+# The first process of the virtual machine (run.sh).
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8
+VM=$1 here=$2
+mount -t tmpfs tmpfs /mnt
+mkdir /mnt/up /mnt/work /mnt/new
+mount -t overlay overlay -o lowerdir=/,upperdir=/mnt/up,workdir=/mnt/work /mnt/new
+cd /mnt/new
+mount -t proc proc proc
+mount -t sysfs sys sys
+mount -t devtmpfs dev dev
+mkdir -p dev/pts dev/shm mnt/out
+mount -t devpts pts dev/pts
+mount -t tmpfs run run
+mount -t tmpfs tmp tmp
+mount -t tmpfs shm dev/shm
+chmod 1777 tmp dev/shm
+mount -t 9p -o trans=virtio,version=9p2000.L,msize=262144 out mnt/out
+[ -d "$VM/fonts" ] && for d in "$VM"/fonts/*/*; do
+	to=usr/share/fonts/${d#"$VM"/fonts/}
+	[ -d "$to" ] || { mkdir -p "$to"; mount --bind "$(realpath "$d")" "$to"; }
+done
+chmod 666 dev/dri/card0 dev/uinput
+ip link set lo up 2>/dev/null
+chroot . /bin/bash -c 'cd '"$here"'/..; eval "$(cat /mnt/out/command)"' > mnt/out/log 2>&1
+echo $? > mnt/out/status
+sync
+echo b > proc/sysrq-trigger
+sleep 5

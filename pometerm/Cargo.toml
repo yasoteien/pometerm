@@ -1,0 +1,23 @@
+[package]
+name = "pometerm"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+description = "Japanese terminal for the Pomera DM250: windows that go on without a screen"
+
+[features]
+# For the tests only: a key that gets lost, a terminal that panics.
+fault = []
+
+[dependencies]
+term = { path = "../term" }
+libc = "0.2"
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+png = "0.18"
+
+[lints]
+workspace = true

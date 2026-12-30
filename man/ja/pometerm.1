@@ -1,0 +1,220 @@
+'\" t
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.\" Copyright (C) 2026 yasoteien
+.TH POMETERM 1 2026-12-31 "pometerm 1.0.0" "ユーザーコマンド"
+.SH 名前
+pometerm \- タブ、日本語入力、壁紙に対応したポメラ DM250 用ターミナル
+.SH 書式
+.B pometerm
+.RB [ \-S
+.IR 名前 ]
+.RB [ \-\-text ]
+.RB [ \-\-font\-size
+.IR サイズ ]
+.RB [ \-\-wallpaper
+.IR 画像 ]
+.RB [ \-\-brightness
+.IR パーセント ]
+.RB [ claude ]
+.br
+.B pometerm \-ls
+.br
+.B pometerm
+.RB [ \-d ]
+.B \-r
+.RI [ 名前 ]
+.br
+.B pometerm run
+.I コマンド
+.RI [ 引数 " ...]"
+.SH 説明
+.B pometerm
+は、シェルなどのプログラムをタブで実行するターミナルです。
+プログラムは画面ではなくセッションに属します。デタッチしてログアウトしても実行は継続し、後から再接続できます。
+電源を切るとプログラムは終了します。スリープ中は停止します。
+.PP
+動作モードは 2 つあります。
+ポメラ DM250 のコンソールでは、画面に直接描画し、壁紙を表示します。日本語入力（uim と Mozc）も使用できます（GUI モード）。
+ssh で接続したとき、X のターミナル内、または
+.B \-\-text
+を指定したときは、そのターミナル上に文字のみで表示し、キー操作は
+.BR screen (1)
+と同様になります（文字モード）。
+一方のモードでデタッチしたセッションに、もう一方のモードで再接続できます。
+.SH オプション
+.TP
+.BI \-S " 名前"
+新しいセッション名を指定します。省略時はホスト名が使用されます。
+.TP
+.BR \-ls ", " \-\-list
+セッション一覧を表示します。
+.TP
+.BR \-r " [\fI名前\fR]"
+デタッチ中のセッションに再接続します。
+.TP
+.BR "\-d \-r" " [\fI名前\fR]"
+他の端末で接続中のセッションをデタッチして再接続します。
+.TP
+.B claude
+設定の
+.B claude_command
+を新しいタブで実行します。
+.TP
+.B \-\-text
+コンソールでも文字モードで開始します。
+.TP
+.BI \-\-font\-size " サイズ"
+文字サイズを 16、18、20、22、24 から指定します。
+.TP
+.BI \-\-wallpaper " 画像"
+壁紙の名前、JPEG または PNG ファイルのパス、
+.B rotate
+（タブごとに変更）、
+.B none
+（なし）のいずれかを指定します。
+.TP
+.BI \-\-brightness " パーセント"
+壁紙の明るさを 0（黒）から 100（元の画像のまま）の範囲で指定します。
+.TP
+.BR run " \fIコマンド\fR"
+画面全体に直接描画するプログラムを、終了するまで画面とキーボードの制御を渡して実行します。
+.B fullscreen_apps
+に含まれるプログラムでは、
+.B run
+は不要です。
+.TP
+.BR \-\-stats " [\fI名前\fR]"
+受信したキー数や送信したキー数などの統計情報を表示します。
+.TP
+.BR \-h ", " \-\-help ", " \-\-version
+ヘルプまたはバージョンを表示します。
+.SH キー操作
+GUI モードでは、
+.B menu
+キーを押しながら 2 番目のキーを押します。
+.B menu
+キーのみを押して離すと、画面下部に主なキーが表示され、続けて 2 番目のキーを入力できます。
+文字モードでは、
+.B Ctrl+a
+を押してから 2 番目のキーを押します。
+.PP
+.TS
+l l l.
+操作	GUI モード（menu に続けて）	文字モード（Ctrl+a に続けて）
+_
+新しいタブを作成	c	c
+1〜10 番のタブへ切り替え	F1〜F10、1〜9、0	1〜9、0
+次、前のタブへ切り替え	→、←、n、p	n、p、Space、BackSpace
+直前のタブへ切り替え	Tab	Ctrl+a
+タブ一覧	w（表示）、"（選択）	w（表示）、"（選択）
+タブ名を変更、タブを閉じる	A、k	A、k
+デタッチ	d	d
+スクロールバックとコピー、貼り付け	[、]	[、]
+壁紙の表示を切り替え	b	なし
+壁紙の明るさを調整	+、\-	なし
+文字サイズを拡大・縮小	↑、↓	なし
+Ctrl+a 自体を送信	不要	a
+画面を再描画	なし	l
+キー一覧	?	?
+.TE
+.PP
+GUI モードでは、半角/全角（日本語入力）と Ctrl+Alt+F1〜F10（別の仮想コンソールへの切り替え）を除き、他のキーはすべて実行中のプログラムに送信します。
+.SH 設定
+.I ~/.config/pometerm/config
+に
+.I 名前 = 値
+の形式で記述します。# で始まる行は無視されます。
+.TP
+.B wallpaper
+.B \-\-wallpaper
+と同じ値を指定します。付属の壁紙は study（既定）、fantasy、japan、castle、forest、sky です。
+.I ~/.config/pometerm/wallpapers
+に置いた画像は、拡張子を除いたファイル名で指定できます。
+.TP
+.B wallpaper_brightness
+.B \-\-brightness
+と同じ値を指定します。既定値は付属の壁紙ごとに異なり、自分で用意した画像では 30 です。
+.TP
+.B rotate
+.B "wallpaper = rotate"
+で使用する壁紙をカンマ区切りで指定します。タブを作成した順に割り当てられ、途中で変更されることはありません。
+.TP
+.B tint
+.B on
+（既定）の場合、プログラムが画面の大部分を単一の背景色で塗りつぶすと、その色を壁紙に重ねて表示します。
+.B off
+の場合、壁紙は背景色で隠れます。
+.TP
+.B font_size
+.B \-\-font\-size
+と同じ値を指定します。キー操作で最後に選択したサイズは保存され、この設定より優先されます。
+.TP
+.B prefix
+文字モードのプレフィックスキーを
+.B ctrl\-a
+の形式で指定します。
+.TP
+.B ime_key
+日本語入力を切り替えるキーを
+.B ctrl\-space
+の形式で 1 つ追加します。Emacs でも使用するキーのため、既定では設定されていません。
+.TP
+.B claude_command
+.B "pometerm claude"
+で実行するコマンドを指定します。例:
+.B "ssh \-t user@host claude"
+.TP
+.B fullscreen_apps
+画面全体に直接描画するプログラムをカンマ区切りで指定します。
+.PP
+.BI "[window " 名前 ]
+の行以降に記述した
+.B wallpaper
+と
+.B wallpaper_brightness
+は、その名前のタブにのみ適用されます。
+.SS 設定例
+.nf
+wallpaper = study
+font_size = 20
+claude_command = ssh \-t user@host claude
+
+[window emacs]
+wallpaper = ~/Pictures/umi.jpg
+wallpaper_brightness = 25
+.fi
+.SH 壁紙に使用できる画像
+JPEG と PNG に対応しています。サイズや縦横比に制限はなく、画面に合わせて中央を切り抜いて表示します。画像の向き情報にも対応しています。
+.PP
+JPEG 形式を推奨します。ポメラにはベースライン形式の JPEG（4:2:0 と 4:2:2）をデコードする専用回路があり、1024×600 の画像の読み込みとデコードは約 9 ミリ秒で完了します（PNG では約 130 ミリ秒）。それ以外の形式の JPEG は CPU でデコードします。JPEG はファイルサイズも小さいため、読み込みの遅い SD カードでも短時間で表示できます。
+.SH 端末の種類
+環境変数
+.B TERM
+は xterm\-256color、
+.B COLORTERM
+は truecolor です。
+xterm 系の端末として動作し、端末種別の問い合わせにはカラー対応の VT220 と応答します。24 ビットカラー、代替画面、マウス、ブラケットペースト、同期出力、kitty キーボードプロトコルに対応しています。画像表示（sixel）には対応していません。
+.SH ファイル
+.TP
+.I ~/.config/pometerm/config
+.TQ
+.I ~/.config/pometerm/wallpapers/
+.TQ
+.I ~/.local/state/pometerm/
+最後に選択した文字サイズ
+.TQ
+.I $XDG_RUNTIME_DIR/pometerm/
+セッションのソケット
+.SH 注意事項
+GUI モードにはポメラ DM250 の表示コントローラーが必要です。ユーザーは video グループと input グループに所属している必要があります。
+.PP
+幅が変わっても、行の折り返しは再計算しません。コピーした内容は
+.B pometerm
+内で使用できます。文字モードでは、外側の端末が許可していれば、その端末のクリップボードにもコピーします。
+.SH 不具合の報告
+https://github.com/yasoteien/pometerm/issues
+.SH 関連項目
+.BR screen (1),
+.BR tmux (1),
+.BR fbterm (1),
+.BR xterm (1)

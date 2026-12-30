@@ -1,0 +1,14 @@
+# term: the terminal (cells, escape sequences, key codes); no OS calls, cargo test runs it alone
+# pometerm: the program (server, UI, the ways to draw)
+[workspace]
+resolver = "2"
+members = ["term", "pometerm"]
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+opt-level = 3
+strip = true
+# panic stays "unwind": the terminal is put back in Drop, and the server
+# keeps the other windows when one fails.

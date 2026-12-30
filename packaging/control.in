@@ -1,0 +1,17 @@
+Package: pometerm
+Version: @VERSION@
+Architecture: armhf
+Maintainer: yasoteien <263659156+yasoteien@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: @DEPENDS@, fonts-ricty-diminished | fonts-vlgothic | fonts-noto-cjk
+Recommends: fonts-ricty-diminished, fonts-noto-cjk, libuim8, uim-mozc, pomera-kernel
+Section: utils
+Priority: optional
+Homepage: https://github.com/yasoteien/pometerm
+Description: terminal with tabs and Japanese input for the Pomera DM250
+ Runs shells and other programs in tabs on the console of the King Jim
+ Pomera DM250, over a wallpaper, with Japanese input (uim and Mozc). The
+ display controller lays the text over the wallpaper; the GPU is not used.
+ .
+ Sessions go on when they are detached. They can be attached to again,
+ also over ssh, where the keys are those of GNU screen.
