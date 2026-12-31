@@ -406,6 +406,20 @@ def t_updated_while_running(p):
         pm.BIN = old
 
 
+def t_terminal_of_somebody_else(p):
+    """Its name cannot be opened, as after startx or su."""
+    c = p.client(command=["/bin/sh"], cols=60, rows=12)
+    c.wait("$")
+    c.send(f"chmod 0 $(tty); {pm.BIN} -S a\r")
+    c.wait("1 sh")
+    c.send("echo x$((40+2))\r")
+    c.wait("x42")
+    c.menu("d")
+    c.wait("pometerm -r a")
+    c.send(f"{pm.BIN} -r\r")
+    c.wait("x42")
+
+
 def t_resize(p):
     c = p.client("-S", "a")
     c.wait("$")

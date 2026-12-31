@@ -113,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "pometerm"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cc",
  "libc",
@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "term"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "unicode-width",
 ]

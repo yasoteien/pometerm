@@ -407,7 +407,32 @@ pub fn open_terminal() -> io::Result<OwnedFd> {
     let mut o = File::options();
     use std::os::unix::fs::OpenOptionsExt;
     o.read(true).write(true).custom_flags(libc::O_NOCTTY | libc::O_NONBLOCK);
-    Ok(o.open(OsStr::from_bytes(&name[..end]))?.into())
+    match o.open(OsStr::from_bytes(&name[..end])) {
+        // It may belong to somebody else by now: after an X server, logind
+        // gives the console back to root, and su changes the user. The other
+        // name of the same terminal is open to all who sit at it.
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => {
+            let f = o.open("/dev/tty").map_err(|_| e)?;
+            let mut number: libc::c_uint = 0;
+            // SAFETY: number is what TIOCGDEV fills.
+            let known = unsafe { libc::ioctl(f.as_raw_fd(), libc::TIOCGDEV as _, &raw mut number) } == 0;
+            if known && Some(libc::dev_t::from(number)) == device(0) {
+                Ok(f.into())
+            } else {
+                Err(io::ErrorKind::PermissionDenied.into())
+            }
+        }
+        r => Ok(r?.into()),
+    }
+}
+
+/// The number of a device that is open.
+fn device(fd: RawFd) -> Option<libc::dev_t> {
+    // SAFETY: stat is a whole struct.
+    unsafe {
+        let mut stat: libc::stat = zeroed();
+        (libc::fstat(fd, &raw mut stat) == 0).then_some(stat.st_rdev as libc::dev_t)
+    }
 }
 
 /// The state of the terminal of standard input, to be put back later.
@@ -646,12 +671,11 @@ pub fn console(fd: &OwnedFd) -> Option<(u32, u32)> {
         state: u16,
     }
     let mut s = State { active: 0, signal: 0, state: 0 };
-    // SAFETY: s is what VT_GETSTATE fills, and stat is a whole struct.
-    unsafe {
-        let mut stat: libc::stat = zeroed();
-        let ok = libc::ioctl(fd.as_raw_fd(), VT_GETSTATE as _, &raw mut s) == 0 && libc::fstat(fd.as_raw_fd(), &raw mut stat) == 0;
-        (ok && libc::major(stat.st_rdev) == 4).then(|| (libc::minor(stat.st_rdev) as u32, s.active as u32))
-    }
+    // SAFETY: s is what VT_GETSTATE fills.
+    let ok = unsafe { libc::ioctl(fd.as_raw_fd(), VT_GETSTATE as _, &raw mut s) == 0 };
+    // /dev/tty stands for the terminal of standard input here.
+    let own = device(fd.as_raw_fd()).filter(|d| libc::major(*d) != 5).or_else(|| device(0))?;
+    (ok && libc::major(own) == 4).then(|| (libc::minor(own) as u32, s.active as u32))
 }
 
 /// signals: this process is asked, with these two, before another console is

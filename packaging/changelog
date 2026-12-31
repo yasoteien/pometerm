@@ -1,3 +1,10 @@
+pometerm (1.0.2-1) trixie; urgency=medium
+
+  * Starts and attaches again on the console after startx, and in a terminal
+    after su. It used to say that it has to be run in a terminal.
+
+ -- yasoteien <263659156+yasoteien@users.noreply.github.com>  Thu, 31 Dec 2026 14:00:00 +0900
+
 pometerm (1.0.1-1) trixie; urgency=medium
 
   * Thin upright lines no longer look purple or flicker on the LCD of the
