@@ -44,7 +44,7 @@ int pm_font_draw(struct pm_font *f, uint32_t c, int w, int h, int bold, int slan
 	FT_GlyphSlot g = f->face->glyph;
 
 	if (FT_Set_Pixel_Sizes(f->face, (FT_UInt)w, (FT_UInt)h)) return -1;
-	if (FT_Load_Char(f->face, c, FT_LOAD_NO_BITMAP | FT_LOAD_TARGET_LIGHT)) return -1;
+	if (FT_Load_Char(f->face, c, FT_LOAD_NO_BITMAP | FT_LOAD_FORCE_AUTOHINT | FT_LOAD_TARGET_NORMAL)) return -1;
 	if (g->format == FT_GLYPH_FORMAT_OUTLINE) {
 		if (bold) FT_Outline_EmboldenXY(&g->outline, bold, 0);
 		if (slant) {

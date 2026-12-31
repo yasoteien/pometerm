@@ -55,6 +55,22 @@ Programs that draw on the whole screen, such as FDTP, the stock editor, rmp-juke
 
 `man pometerm` has all the options and settings.
 
+### What fits on the screen
+
+Without the row of the tabs; a Japanese character takes two columns.
+
+| Font size | Columns | Rows |
+|---|---|---|
+| 16 | 128 | 32 |
+| 18 | 113 | 29 |
+| 20 | 102 | 26 |
+| 22 | 93 | 24 |
+| 24 | 85 | 22 |
+
+### Split screen
+
+pometerm does not split the screen, but Emacs in a tab does: `C-x 2` (above and below), `C-x 3` (side by side). With `M-x shell`, one of the parts can run commands.
+
 ## Settings
 
 In `~/.config/pometerm/config`:

@@ -1,3 +1,11 @@
+pometerm (1.0.1-1) trixie; urgency=medium
+
+  * Thin upright lines no longer look purple or flicker on the LCD of the
+    Pomera: text is drawn a little wider and softer.
+  * The name of the session is as bright as the rest of the bar.
+
+ -- yasoteien <263659156+yasoteien@users.noreply.github.com>  Thu, 31 Dec 2026 13:00:00 +0900
+
 pometerm (1.0.0-1) trixie; urgency=medium
 
   * First release: a terminal for the console of the Pomera DM250 with

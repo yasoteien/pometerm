@@ -647,4 +647,38 @@ pub mod tests {
         }
         assert!(pictures > 700, "{pictures}");
     }
+
+    /// The bar at the top while the battery and the input method change: each
+    /// buffer is as if it had been drawn anew.
+    #[test]
+    fn the_bar_in_every_buffer() {
+        let (w, h) = (1024, 600);
+        let font = || Font::new(18).expect("fonts");
+        let mut canvas = Painter::new(w, h, font());
+        let mut screen = Screen::new(Memory::new(w, h), w, h);
+        let (cols, rows) = canvas.size();
+        let mut ui = crate::ui::Ui::new("pomera".into(), None);
+        let (mut view, frame) = (View::default(), crate::shm::Frame::default());
+        for n in (0..=100).rev() {
+            ui.show_time_for_test((10, n as u32 % 60), &n.to_string());
+            for ime in ["A", "あ", "A"] {
+                ui.compose(&mut view, &frame, (cols, rows), Some(ime));
+                canvas.draw(&view);
+                screen.show(&mut canvas);
+                screen.panel.vsync();
+                screen.go_on();
+                screen.panel.vsync();
+                let mut whole = Painter::new(w, h, font());
+                whole.like(&canvas);
+                whole.draw(&view);
+                for y in 0..22 {
+                    assert_eq!(screen.panel.shown()[y * w..][..w], *whole.row(y), "{n} {ime} row {y}");
+                }
+            }
+        }
+        if let Some(path) = std::env::var_os("POMETERM_BAR") {
+            let text: Vec<String> = (0..20).map(|y| canvas.row(y).iter().map(|p| format!("{p:08x}")).collect::<Vec<_>>().join(" ")).collect();
+            std::fs::write(path, text.join("\n")).unwrap();
+        }
+    }
 }

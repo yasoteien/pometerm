@@ -680,7 +680,7 @@ impl Ui {
             let at = view.text(at, 0, &battery, style(GRAY, BAR, 0));
             view.text(at, 0, &clock, if ime.is_empty() { style(GRAY, BAR, 0) } else { bar });
         }
-        let mut x = view.text(0, 0, &format!(" {} ", self.session), style(GRAY, BAR, 0));
+        let mut x = view.text(0, 0, &format!(" {} ", self.session), bar);
         let tabs: Vec<String> = self.windows.iter().map(|w| format!("{} {} ", w.number, shorten(&w.name, 16))).collect();
         let width: Vec<usize> = tabs.iter().map(|t| text_width(t) + 3).collect(); // with its ends and the dot
         let current = self.windows.iter().position(|w| w.id == self.current).unwrap_or(0);

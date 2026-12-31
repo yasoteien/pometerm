@@ -245,7 +245,11 @@ impl Font {
             a => g.left + (room as i32 - a) / 2,
         };
         for (row, y) in g.map.iter().zip(base - g.top..) {
-            for (&v, x) in row.iter().zip(left..) {
+            // Each column gets half of the one before it: on the LCD of the
+            // Pomera a thin upright line alone turns purple.
+            let before = std::iter::once(&0).chain(row.iter());
+            for ((&a, &b), x) in before.zip(row.iter().chain([&0])).zip(left..) {
+                let v = (a as u16 + b as u16).div_ceil(2) as u8;
                 if (0..out.len() as i32 / w as i32).contains(&y) && (0..room as i32).contains(&x) {
                     let p = &mut out[y as usize * w + x0 + x as usize];
                     *p = (*p).max(v);

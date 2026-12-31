@@ -12,6 +12,7 @@ DEB=$(sed -n '1s/^pometerm (\([^)]*\)).*/\1/p' "$TOP/packaging/changelog")
 [ "${DEB%-*}" = "$VERSION" ] || die "the changelog says $DEB, Cargo.toml $VERSION"
 grep -q "\"pometerm $VERSION\"" "$TOP/man/pometerm.1" "$TOP/man/ja/pometerm.1" || die "the manual is not of $VERSION"
 rm -rf "$OUT"; mkdir -p "$OUT"; umask 022
+unset CARGO_TARGET_DIR	# what is packed is taken from target/
 "$TOP/build.sh" armv7-unknown-linux-gnueabihf
 B=$TOP/target/armv7-unknown-linux-gnueabihf/release/pometerm
 install -D -m 755 "$B" "$R/usr/bin/pometerm"
